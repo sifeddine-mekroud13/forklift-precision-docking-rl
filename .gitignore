@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+.venv/
+venv/
+
+# Training artefacts (large binary files, regenerate with train.py)
+checkpoints/
+figures/*.png
+figures/*.pdf
+*.zip
+*.pkl
+*.npz
+
+# Logs
+tb/
+*.log
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Jupyter
+.ipynb_checkpoints/
