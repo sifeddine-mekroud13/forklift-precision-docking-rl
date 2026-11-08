@@ -4,6 +4,12 @@ Comparing SAC, TD3, PPO, and DDPG against classical PD, PID, and MPC controllers
 
 This repository accompanies a Master's dissertation project carried out in collaboration with Noovelia, an industrial partner in autonomous warehouse robotics. The dissertation is titled "Deep Reinforcement Learning for Autonomous Forklift Precision Docking with Cross-Simulator Validation."
 
+<p align="center">
+  <img src="docs/media/mujoco_env.png" width="48%" alt="MuJoCo forklift docking environment"/>
+  <img src="docs/media/gazebo_sac_docking.gif" width="48%" alt="SAC policy docking in Gazebo, zero-shot transfer"/>
+</p>
+<p align="center"><em>Left: the MuJoCo training environment. Right: the SAC policy trained in MuJoCo, running unchanged in ROS2/Gazebo.</em></p>
+
 ## Problem Statement
 
 Autonomous forklift docking is a bottleneck in warehouse automation: mobile robots navigate warehouse floors reliably, but the last-metre alignment of fork tips with pallet slots, "precision docking," demands millimetre-level accuracy under physical uncertainty (payload mass, floor friction, actuator wear) that fixed-gain classical controllers struggle to maintain. This project frames precision docking as a continuous-control reinforcement learning problem and asks: among the principal model-free deep RL algorithms, which is best suited to this task, and by how much does it outperform classical alternatives under realistic physical uncertainty?
@@ -14,6 +20,9 @@ Autonomous forklift docking is a bottleneck in warehouse automation: mobile robo
 - **Domain randomisation**: mass, friction, damping, initial pose, pallet pose, and observation/action noise are randomised on every episode reset to encourage policies that generalise across physical conditions rather than overfitting to nominal dynamics.
 - **Algorithms compared**: SAC, TD3, PPO, and DDPG (Stable-Baselines3, MLP policies, [256, 256] hidden layers), against PD, PID, and a sampling-based (Cross-Entropy Method) MPC baseline, all consuming the same observation and producing the same action.
 - **Cross-simulator validation**: the best-performing policies (SAC, TD3) were deployed zero-shot, with no retraining or weight modification, into a ROS2/Gazebo (ODE physics) environment to test robustness to a change of physics engine, contact model, and control rate.
+
+<p align="center"><img src="docs/media/reward_hacking_v6_vs_v8.png" width="85%" alt="Reward hacking in v6 vs aligned reward in v8"/></p>
+<p align="center"><em>Reward-task alignment. In v6 the reward keeps rising while success stays flat (the hover exploit); in v8 reward and success rise together.</em></p>
 
 ## Tech Stack
 
@@ -42,6 +51,31 @@ SAC achieves the highest relaxed success rate overall (87.8%), roughly 2.1 times
 
 **Sim-to-sim transfer (MuJoCo to Gazebo/ROS2, no retraining)**: on a single Hard-tier qualification scenario, SAC reached geometric docking (fork tips inside the pallet bounding box) in 31 control steps with a final distance of 6.4 cm and yaw error of 11.5 degrees; TD3 required 107 steps, reaching 11.6 cm and 7.6 degrees. Both transferred successfully despite differences in contact resolution, friction modelling, and a fivefold reduction in control rate (100 Hz in MuJoCo training versus 20 Hz in the Gazebo bridge). PPO and DDPG did not transfer zero-shot; the dissertation attributes this to their lower in-distribution performance margin (PPO's sample inefficiency, DDPG's unmitigated overestimation bias) rather than a bridge implementation issue.
 
+### Figures
+
+<p align="center"><img src="docs/media/training_curves.png" width="90%" alt="Training curves"/></p>
+<p align="center"><em>Training dynamics: mean evaluation reward and evaluation success rate over 500k timesteps.</em></p>
+
+<p align="center"><img src="docs/media/success_thresholds.png" width="90%" alt="Success rates at three thresholds"/></p>
+<p align="center"><em>Success rate for all seven methods at the strict, moderate and relaxed thresholds (1,000 scenarios).</em></p>
+
+<p align="center">
+  <img src="docs/media/success_by_tier.png" width="49%" alt="Success rate by difficulty tier"/>
+  <img src="docs/media/rl_vs_classical.png" width="44%" alt="Deep RL vs classical control"/>
+</p>
+<p align="center"><em>Left: relaxed success by difficulty tier. Right: average of the four RL methods vs the three classical controllers.</em></p>
+
+<p align="center"><img src="docs/media/docking_precision.png" width="90%" alt="Docking precision boxplots"/></p>
+<p align="center"><em>Docking precision for successful episodes: final distance, angular error and lateral offset.</em></p>
+
+### Sim-to-Sim Transfer Videos
+
+<p align="center">
+  <img src="docs/media/gazebo_sac_docking.gif" width="48%" alt="SAC docking in Gazebo"/>
+  <img src="docs/media/gazebo_td3_docking.gif" width="48%" alt="TD3 docking in Gazebo"/>
+</p>
+<p align="center"><em>SAC (left) and TD3 (right) policies trained in MuJoCo, deployed zero-shot in ROS2/Gazebo (ODE physics, 20 Hz control).</em></p>
+
 ## Scope of This Repository
 
 This repository is a cleaned-up extraction of the training notebook used for this project. It faithfully reproduces:
@@ -61,6 +95,7 @@ It does **not** include two pieces of code referenced in the dissertation that w
 
 ```
 .
+├── docs/media/                   Figures from the dissertation and Gazebo demo GIFs
 ├── envs/
 │   ├── forklift_docking_env.py   ForkliftDockingEnv (Gymnasium API, MuJoCo backend)
 │   └── forklift.xml              MuJoCo MJCF model of the forklift and pallet
