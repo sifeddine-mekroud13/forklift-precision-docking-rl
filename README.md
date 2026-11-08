@@ -21,7 +21,8 @@ Autonomous forklift docking is a bottleneck in warehouse automation: mobile robo
 - Gymnasium (environment API)
 - Stable-Baselines3 / PyTorch (SAC, TD3, PPO, DDPG implementations)
 - NumPy, pandas, Matplotlib (evaluation and figures)
-- ROS2 / Gazebo Classic (ODE) for the sim-to-sim transfer study (bridge code not included in this repository, see "Scope of this repository" below)
+- ROS2 / Gazebo Classic (ODE) for the sim-to-sim transfer study (bridge code not included in this repository, see "Scope of This Repository" below)
+- Google Colab (training and evaluation, T4 GPU; checkpoints persisted to Google Drive between sessions)
 
 ## Key Results
 
@@ -56,15 +57,13 @@ It does **not** include two pieces of code referenced in the dissertation that w
 1. **The fixed 1,000-scenario evaluation system** (Section 2.10.3.1 of the dissertation) used to produce the headline Chapter 3 results quoted above. `evaluate.py` in this repository reproduces the notebook's separate, simpler 3-scenario structured test instead; it uses the same environment, controllers, and models, but will not reproduce the exact 1,000-scenario numbers.
 2. **The ROS2/Gazebo cross-simulator bridge** (Section 2.11 of the dissertation) used for the sim-to-sim transfer study. The results are reported above for reference, but the bridge node, URDF, and Gazebo world files were not part of the uploaded materials.
 
-The MuJoCo model file `envs/forklift.xml` referenced throughout this code was also not available at the time this repository was assembled; see "What's left to do" below.
-
 ## Repository Structure
 
 ```
 .
 ├── envs/
 │   ├── forklift_docking_env.py   ForkliftDockingEnv (Gymnasium API, MuJoCo backend)
-│   └── forklift.xml              MuJoCo MJCF model (add manually, see below)
+│   └── forklift.xml              MuJoCo MJCF model of the forklift and pallet
 ├── controllers/
 │   └── classical_controllers.py  PDController, PIDController, SimpleMPC
 ├── configs/
@@ -84,26 +83,34 @@ The MuJoCo model file `envs/forklift.xml` referenced throughout this code was al
    ```
    pip install -r requirements.txt
    ```
-2. Add the MuJoCo model file at `envs/forklift.xml` (see "What's left to do").
-3. Smoke-test the environment:
+2. Smoke-test the environment:
    ```
    python -m envs.forklift_docking_env
    ```
-4. Train one or all algorithms:
+3. Train one or all algorithms:
    ```
-   python train.py --algo SAC --budget 500000
+   python train.py --algo SAC --budget 500000 --seed 0
    python train.py --algo all --budget 500000
    ```
    Checkpoints, evaluation logs, and TensorBoard logs are saved under `checkpoints/<ALGO>/`.
-5. Run the structured evaluation across PD, PID, MPC, SAC, TD3, PPO, and DDPG:
+4. Run the structured evaluation across PD, PID, MPC, SAC, TD3, PPO, and DDPG:
    ```
    python evaluate.py --checkpoints-dir checkpoints --n-eval 100 --n-runs 3
    ```
-6. Generate figures:
+5. Generate figures:
    ```
    python plot_training_curves.py --checkpoints-dir checkpoints --out-dir figures
    python plot_trajectories.py --checkpoints-dir checkpoints --out-dir figures
    python plot_docking_geometry.py --out-dir figures
    ```
 
-Training all four algorithms for 500,000 steps each takes roughly 4 to 5 hours total on a single T4 GPU.
+Training all four algorithms for 500,000 steps each takes roughly 4 to 5 hours total on a single T4 GPU. The reported results were produced on Google Colab; to run there, mount Google Drive and pass `--save-dir /content/drive/MyDrive/forklift_rl` so checkpoints survive session resets (use `--resume` to continue an interrupted run).
+
+## Known Limitations
+
+These are documented so the results can be read in context; the code is left as it was trained so the reported numbers stay reproducible.
+
+- **Relaxed-success bonus is paid per step.** The episode terminates only at the moderate threshold (2 cm / 4.6°), while the +100 relaxed bonus (5 cm / 9.7°) is paid on every step spent inside the relaxed zone. This incentivises holding inside the relaxed zone rather than completing the final alignment, and is a likely contributor to the gap between relaxed and strict success rates. Paying the bonus once, or terminating on relaxed success, is the natural fix for future work.
+- **Action range exceeds actuator limits.** The forward-speed action spans [-3, 5] m/s, but wheel speeds are clipped at ±10 rad/s (±0.5 m/s linear), so much of the action range saturates. Rescaling actions to the true actuator limits would likely give smoother policies.
+- **Single training seed per algorithm.** Differences of a few percentage points between algorithms (particularly at the strict threshold) are within run-to-run variance and should not be over-interpreted. `train.py --seed` is provided for multi-seed replication.
+- **Privileged observations.** Policies observe the ground-truth pallet pose; a perception front-end would be required for sim-to-real deployment.

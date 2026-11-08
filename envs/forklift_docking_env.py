@@ -403,12 +403,15 @@ class ForkliftDockingEnv(gym.Env):
         )
         info["r_ins"] = r_ins
 
-        # 11. Success bonus, strict beats relaxed.
+        # 11. Success bonus. "Primary" success uses success_dist /
+        # success_angle (default 2 cm / 0.08 rad = 4.6 deg, the moderate
+        # threshold) and terminates the episode; the relaxed bonus
+        # (5 cm / 9.7 deg) does not terminate and is paid every step.
         success_strict = dist < self.success_dist and abs(rel_yaw) < self.success_angle
         success_relaxed = dist < 0.05 and abs(rel_yaw) < 0.17
         r_succ = 0.0
         if success_strict:
-            r_succ = self.w_success * 2.0  # +200 strict (1 cm / 2.9 deg)
+            r_succ = self.w_success * 2.0  # +200 primary (default 2 cm / 4.6 deg)
         elif success_relaxed:
             r_succ = self.w_success  # +100 relaxed (5 cm / ~9.7 deg)
         info["r_succ"] = r_succ
@@ -451,6 +454,8 @@ class ForkliftDockingEnv(gym.Env):
             return True, False, "excessive_yaw"
         if obs[3] > 3.0:
             return True, False, "too_far"
+        # Note: qpos[3] is the quaternion w component, so this also
+        # triggers for |yaw| > ~91 deg, not only for roll/pitch tip-over.
         if abs(self.data.qpos[3]) < 0.7:
             return True, False, "tipped_over"
         return False, False, ""

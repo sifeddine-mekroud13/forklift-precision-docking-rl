@@ -9,7 +9,7 @@ periodically, and applies a curriculum callback that widens the starting
 distance range once the agent reaches a minimum evaluation success rate.
 
 Usage:
-    python train.py --algo SAC --budget 500000
+    python train.py --algo SAC --budget 500000 --seed 0
     python train.py --algo all --budget 500000
 
 Each run writes to checkpoints/<ALGO>/:
@@ -62,16 +62,17 @@ class CurriculumCallback(BaseCallback):
                     env = getattr(e, "env", e)
                     if hasattr(env, "dr_cfg"):
                         env.dr_cfg["curriculum_phase"] = 2
-            except Exception:
-                pass
+            except Exception as exc:
+                print(f"  [Curriculum] WARNING: could not switch phase: {exc}")
             print(f"  [Curriculum] Phase 2 at {self.num_timesteps:,} steps "
                   f"(eval success={val:.1%})")
         return True
 
 
-def make_env(seed=0, phase=1):
+def make_env(phase=1):
     """Factory for a single Monitor-wrapped ForkliftDockingEnv with domain
-    randomisation enabled, used for both the training and eval VecEnvs."""
+    randomisation enabled, used for both the training and eval VecEnvs.
+    Seeding is applied at the VecEnv level in train()."""
     def _f():
         e = ForkliftDockingEnv(xml_path=XML_PATH, enable_dr=True)
         e.dr_cfg["curriculum_phase"] = phase
@@ -79,16 +80,18 @@ def make_env(seed=0, phase=1):
     return _f
 
 
-def train(name, budget=TRAINING_BUDGET, resume=False, save_dir=SAVE_DIR):
+def train(name, budget=TRAINING_BUDGET, resume=False, save_dir=SAVE_DIR, seed=0):
     """Train a single algorithm and save all artefacts under save_dir/name."""
     out = os.path.join(save_dir, name)
     os.makedirs(out, exist_ok=True)
 
-    train_env = DummyVecEnv([make_env(seed=0, phase=1)])
+    train_env = DummyVecEnv([make_env(phase=1)])
+    train_env.seed(seed)
     train_env = VecNormalize(train_env, norm_obs=True, norm_reward=True,
                               clip_obs=10.0, clip_reward=10.0, gamma=0.99)
 
-    eval_env = DummyVecEnv([make_env(seed=9999, phase=2)])
+    eval_env = DummyVecEnv([make_env(phase=2)])
+    eval_env.seed(seed + 9999)
     eval_env = VecNormalize(eval_env, norm_obs=True, norm_reward=False,
                              clip_obs=10.0, training=False)
     eval_env.obs_rms = train_env.obs_rms
@@ -108,8 +111,8 @@ def train(name, budget=TRAINING_BUDGET, resume=False, save_dir=SAVE_DIR):
         print(f"Resumed {name} from checkpoint")
     else:
         model = AlgoClass("MlpPolicy", train_env, verbose=1,
-                           tensorboard_log=os.path.join(out, "tb"), **kw)
-        print(f"Starting {name} from scratch")
+                           tensorboard_log=os.path.join(out, "tb"), seed=seed, **kw)
+        print(f"Starting {name} from scratch (seed={seed})")
 
     cbs = CallbackList([
         EvalCallback(
@@ -148,8 +151,11 @@ if __name__ == "__main__":
                          help="Resume from an existing checkpoint if present.")
     parser.add_argument("--save-dir", default=SAVE_DIR,
                          help="Directory to save checkpoints, logs, and evaluation data.")
+    parser.add_argument("--seed", type=int, default=0,
+                         help="Random seed for the policy and environments.")
     args = parser.parse_args()
 
     names = list(ALGOS.keys()) if args.algo == "all" else [args.algo]
     for algo_name in names:
-        train(algo_name, budget=args.budget, resume=args.resume, save_dir=args.save_dir)
+        train(algo_name, budget=args.budget, resume=args.resume,
+              save_dir=args.save_dir, seed=args.seed)
