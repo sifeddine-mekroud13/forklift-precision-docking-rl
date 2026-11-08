@@ -1,13 +1,12 @@
 """
-plot_training_curves.py: generate the training-dynamics figures reported
-in Chapter 3 of the dissertation (Figure 3.1: mean evaluation reward and
-evaluation success rate over training, per algorithm).
+plot_training_curves.py: generate the training-dynamics figures (mean
+evaluation reward and evaluation success rate over training, per algorithm).
 
 Reads Stable-Baselines3's evaluations.npz files (produced by EvalCallback
 during train.py) for each algorithm and produces:
     fig_reward_curves.png/pdf     mean evaluation reward vs. timesteps
     fig_success_curves.png/pdf    evaluation success rate vs. timesteps
-    fig_combined_training.png/pdf both panels side by side (the thesis figure)
+    fig_combined_training.png/pdf both panels side by side (main training figure)
     fig_episode_length.png/pdf    mean episode length vs. timesteps
     fig_peak_success_bar.png/pdf  bar chart of peak success rate per algorithm
 and prints a summary table of peak/final reward and success rate.

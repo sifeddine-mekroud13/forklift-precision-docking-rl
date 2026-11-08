@@ -2,11 +2,8 @@
 ForkliftDockingEnv: a Gymnasium environment for autonomous forklift precision
 docking, built on MuJoCo.
 
-This is environment version v8 from the accompanying dissertation
-("Deep Reinforcement Learning for Autonomous Forklift Precision Docking
-with Cross-Simulator Validation"). It is the eighth and final iteration of
-an environment developed through a diagnostic-first process documented in
-Chapter 2 of the dissertation: earlier versions suffered from a geometry
+This is environment version v8. It is the eighth and final iteration of
+an environment developed through a diagnostic-first process: earlier versions suffered from a geometry
 bug that spawned the fork tips inside the pallet, and later versions
 exposed reward hacking (an agent that hovers near the pallet instead of
 docking). v8 closes these exploits with regression, timeout, and
@@ -16,7 +13,7 @@ principle).
 
 The forklift is a differential-drive base with a fixed-height fork
 (locked at FORK_DEFAULT_HEIGHT; the lift actuator is not used by the
-policy, see Chapter 2.7.1 for why). The task is to drive the fork tips
+policy). The task is to drive the fork tips
 into a pallet's pocket within a distance and yaw tolerance.
 
 Observation (13-dim, all in the forklift body frame unless noted):
@@ -68,7 +65,7 @@ class ForkliftDockingEnv(gym.Env):
             enable_dr: if True, randomise mass, friction, damping, initial
                 pose, pallet pose, and apply sensor/action noise and
                 external disturbance forces on every reset (domain
-                randomisation, see Chapter 2.6 of the dissertation). If
+                randomisation). If
                 False, the episode always starts from a fixed pose at
                 SAFE_BASE_EVAL, used for deterministic smoke tests and
                 fixed-position evaluation.
@@ -149,7 +146,7 @@ class ForkliftDockingEnv(gym.Env):
         self._milestones_reached = set()
         self._disturbance_mag = 0.0
 
-        # Domain randomisation ranges, see Table 2.4 of the dissertation.
+        # Domain randomisation ranges.
         self.dr_cfg = {
             "mass_range": (0.8, 1.2),
             "friction_range": (0.7, 1.3),
@@ -198,7 +195,7 @@ class ForkliftDockingEnv(gym.Env):
     # ── Domain Randomization ──────────────────────────────────────────────
     def _apply_dr(self):
         """Randomise physical parameters, initial pose, and pallet pose at
-        reset (Chapter 2.6). Curriculum phase 1 restricts the starting
+        reset. Curriculum phase 1 restricts the starting
         distance to 20-60 cm; phase 2 widens it to 50-150 cm."""
         rng = self.np_random
         c = self.dr_cfg
@@ -308,7 +305,7 @@ class ForkliftDockingEnv(gym.Env):
         v8 reward: progress shaping + milestones + orientation + control costs
                    + failure penalties to close reward-hacking exploits.
 
-        Key design principle (Chapter 2.5.1 / 2.7.3 of the dissertation):
+        Key design principle:
         the optimal reward-maximising policy must equal the optimal
         task-completing policy ("reward-task alignment"). Earlier
         environment versions allowed a "hover exploit" where the agent
@@ -463,7 +460,7 @@ class ForkliftDockingEnv(gym.Env):
     # ── Gymnasium API ─────────────────────────────────────────────────────
     def reset(self, seed=None, options=None):
         """Reset the episode. If enable_dr is True, physical parameters,
-        initial pose, and pallet pose are randomised (Chapter 2.6);
+        initial pose, and pallet pose are randomised;
         otherwise the forklift starts at a fixed clearance (SAFE_BASE_EVAL)
         facing a centred, unrotated pallet."""
         super().reset(seed=seed)

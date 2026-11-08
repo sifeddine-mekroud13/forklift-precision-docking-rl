@@ -10,7 +10,7 @@ line, with faded intermediate forklift silhouettes and a solid final
 silhouette colored green (success) or red (failure).
 
 This is a diagnostic/qualitative tool, not the source of any numeric
-result reported in the dissertation.
+reported result.
 
 Usage:
     python plot_trajectories.py --checkpoints-dir checkpoints --out-dir figures

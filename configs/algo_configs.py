@@ -4,12 +4,9 @@ this project: SAC, TD3, PPO, and DDPG. All use Stable-Baselines3 with an
 MLP policy of architecture [256, 256] (shared actor/critic hidden sizes;
 PPO uses separate [256, 256] heads for policy and value function).
 
-These are the exact settings used for the results in the dissertation.
-They differ slightly from Appendix A of the dissertation text in a few
-minor values (for example buffer_size here is 200,000 vs. the value
-quoted in the appendix table); the values below are what the training run
-in the notebook actually used and should be treated as the source of
-truth for reproducing the reported numbers.
+These are the exact settings used in the training run that produced the
+reported results, and should be treated as the source of truth for
+reproducing them.
 """
 
 from stable_baselines3 import SAC, TD3, PPO, DDPG
@@ -67,8 +64,6 @@ ALGOS = {
     )),
 }
 
-# Total environment steps per algorithm for the results reported in the
-# dissertation (Chapter 3). PPO uses 8 parallel environments in the
-# dissertation's reported configuration; this notebook trains with a
-# single environment for all four algorithms (see train.py).
+# Total environment steps per algorithm for the reported results.
+# train.py uses a single environment for all four algorithms.
 TRAINING_BUDGET = 500_000

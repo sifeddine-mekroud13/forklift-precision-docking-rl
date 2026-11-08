@@ -19,7 +19,7 @@ mean +/- std success rate, docking distance, yaw error, and episode length
 are reported and saved to a CSV.
 
 Note: this reproduces the notebook's structured 3-scenario evaluation. The
-dissertation's headline Chapter 3 results use a separate fixed set of
+headline results in the README use a separate fixed set of
 1,000 scenarios partitioned into Easy/Medium/Hard difficulty tiers with a
 dedicated apply_scenario() mechanism; that evaluation script was not part
 of the uploaded notebook and is not reproduced here. See the README for

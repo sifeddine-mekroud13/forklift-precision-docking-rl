@@ -3,16 +3,15 @@ Classical control baselines for the forklift precision docking task:
 PD, PID, and a sampling-based (CEM) Model Predictive Controller.
 
 These are the fixed-structure baselines the four deep RL algorithms are
-compared against in the dissertation. All three consume the same 13-dim
+compared against. All three consume the same 13-dim
 observation as the RL policies and output the same 2-dim
 [forward_speed, turn_rate] action, so they can be dropped into the same
 evaluation loop as the trained models.
 
 Note: these implementations are the ones actually used to produce the
 notebook's evaluation runs. They are simpler than the gain-scheduled,
-anti-windup PD/PID variants described in Chapter 2.9 of the dissertation
-text; that chapter documents a later iteration used for the fixed
-1,000-scenario evaluation, which was run outside this notebook.
+anti-windup PD/PID variants used in the later fixed 1,000-scenario
+evaluation, which was run outside this notebook.
 """
 
 import numpy as np

@@ -42,7 +42,7 @@ class CurriculumCallback(BaseCallback):
     (starting distance 20-60 cm) to phase 2 (50-150 cm) once the evaluation
     success rate crosses `threshold`. Note: in the original notebook run,
     a wrapper-unwrapping bug silently prevented this callback from acting
-    on the SAC training environment (see dissertation Section 2.6.1); the
+    on the SAC training environment; the
     logic below is the corrected form."""
 
     def __init__(self, threshold=0.10, check_freq=10_000):

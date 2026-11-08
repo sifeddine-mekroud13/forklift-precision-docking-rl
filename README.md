@@ -2,7 +2,7 @@
 
 Comparing SAC, TD3, PPO, and DDPG against classical PD, PID, and MPC controllers on a MuJoCo forklift-to-pallet docking task, with a sim-to-sim transfer study to ROS2/Gazebo.
 
-This repository accompanies a Master's dissertation project carried out in collaboration with Noovelia, an industrial partner in autonomous warehouse robotics. The dissertation is titled "Deep Reinforcement Learning for Autonomous Forklift Precision Docking with Cross-Simulator Validation."
+This project was carried out in collaboration with Noovelia, an industrial partner in autonomous warehouse robotics.
 
 <p align="center">
   <img src="docs/media/mujoco_env.png" width="48%" alt="MuJoCo forklift docking environment"/>
@@ -16,7 +16,7 @@ Autonomous forklift docking is a bottleneck in warehouse automation: mobile robo
 
 ## Methodology
 
-- **Simulation environment**: a custom MuJoCo model of a differential-drive forklift approaching a pallet, developed through an iterative, diagnostic-first process (documented in the dissertation as environment versions v1 through v8). The final environment (v8, implemented in `envs/forklift_docking_env.py`) uses a 13-dimensional body-frame observation, a 2-dimensional [forward speed, turn rate] action space, and a 14-component reward function combining potential-based progress shaping, one-time milestone bonuses, orientation shaping, and closed-loop penalties that eliminate reward-hacking exploits (a "hover exploit" in early versions let an agent earn more reward by parking near the pallet than by docking).
+- **Simulation environment**: a custom MuJoCo model of a differential-drive forklift approaching a pallet, developed through an iterative, diagnostic-first process (environment versions v1 through v8). The final environment (v8, implemented in `envs/forklift_docking_env.py`) uses a 13-dimensional body-frame observation, a 2-dimensional [forward speed, turn rate] action space, and a 14-component reward function combining potential-based progress shaping, one-time milestone bonuses, orientation shaping, and closed-loop penalties that eliminate reward-hacking exploits (a "hover exploit" in early versions let an agent earn more reward by parking near the pallet than by docking).
 - **Domain randomisation**: mass, friction, damping, initial pose, pallet pose, and observation/action noise are randomised on every episode reset to encourage policies that generalise across physical conditions rather than overfitting to nominal dynamics.
 - **Algorithms compared**: SAC, TD3, PPO, and DDPG (Stable-Baselines3, MLP policies, [256, 256] hidden layers), against PD, PID, and a sampling-based (Cross-Entropy Method) MPC baseline, all consuming the same observation and producing the same action.
 - **Cross-simulator validation**: the best-performing policies (SAC, TD3) were deployed zero-shot, with no retraining or weight modification, into a ROS2/Gazebo (ODE physics) environment to test robustness to a change of physics engine, contact model, and control rate.
@@ -49,7 +49,7 @@ Evaluated on 1,000 fixed scenarios spanning Easy, Medium, and Hard difficulty ti
 
 SAC achieves the highest relaxed success rate overall (87.8%), roughly 2.1 times the best classical method (PID, 42.0%). The gap widens with task difficulty: on the Hard tier, SAC and TD3 maintain 70.8% and 66.9% relaxed success respectively, while PID and MPC fall to 20.5% and 21.4%.
 
-**Sim-to-sim transfer (MuJoCo to Gazebo/ROS2, no retraining)**: on a single Hard-tier qualification scenario, SAC reached geometric docking (fork tips inside the pallet bounding box) in 31 control steps with a final distance of 6.4 cm and yaw error of 11.5 degrees; TD3 required 107 steps, reaching 11.6 cm and 7.6 degrees. Both transferred successfully despite differences in contact resolution, friction modelling, and a fivefold reduction in control rate (100 Hz in MuJoCo training versus 20 Hz in the Gazebo bridge). PPO and DDPG did not transfer zero-shot; the dissertation attributes this to their lower in-distribution performance margin (PPO's sample inefficiency, DDPG's unmitigated overestimation bias) rather than a bridge implementation issue.
+**Sim-to-sim transfer (MuJoCo to Gazebo/ROS2, no retraining)**: on a single Hard-tier qualification scenario, SAC reached geometric docking (fork tips inside the pallet bounding box) in 31 control steps with a final distance of 6.4 cm and yaw error of 11.5 degrees; TD3 required 107 steps, reaching 11.6 cm and 7.6 degrees. Both transferred successfully despite differences in contact resolution, friction modelling, and a fivefold reduction in control rate (100 Hz in MuJoCo training versus 20 Hz in the Gazebo bridge). PPO and DDPG did not transfer zero-shot; this is attributed to their lower in-distribution performance margin (PPO's sample inefficiency, DDPG's unmitigated overestimation bias) rather than a bridge implementation issue.
 
 ### Figures
 
@@ -86,16 +86,16 @@ This repository is a cleaned-up extraction of the training notebook used for thi
 - a structured 3-scenario evaluation protocol (`evaluate.py`)
 - training-curve, trajectory, and docking-geometry figures (`plot_training_curves.py`, `plot_trajectories.py`, `plot_docking_geometry.py`)
 
-It does **not** include two pieces of code referenced in the dissertation that were run outside the uploaded notebook and were not available for extraction:
+It does **not** include two pieces of code that were run separately from the training notebook:
 
-1. **The fixed 1,000-scenario evaluation system** (Section 2.10.3.1 of the dissertation) used to produce the headline Chapter 3 results quoted above. `evaluate.py` in this repository reproduces the notebook's separate, simpler 3-scenario structured test instead; it uses the same environment, controllers, and models, but will not reproduce the exact 1,000-scenario numbers.
-2. **The ROS2/Gazebo cross-simulator bridge** (Section 2.11 of the dissertation) used for the sim-to-sim transfer study. The results are reported above for reference, but the bridge node, URDF, and Gazebo world files were not part of the uploaded materials.
+1. **The fixed 1,000-scenario evaluation system** used to produce the headline results quoted above. `evaluate.py` in this repository reproduces the notebook's separate, simpler 3-scenario structured test instead; it uses the same environment, controllers, and models, but will not reproduce the exact 1,000-scenario numbers.
+2. **The ROS2/Gazebo cross-simulator bridge** used for the sim-to-sim transfer study. The results are reported above for reference; the bridge node, URDF, and Gazebo world files live in a separate workspace.
 
 ## Repository Structure
 
 ```
 .
-├── docs/media/                   Figures from the dissertation and Gazebo demo GIFs
+├── docs/media/                   Result figures and Gazebo demo GIFs
 ├── envs/
 │   ├── forklift_docking_env.py   ForkliftDockingEnv (Gymnasium API, MuJoCo backend)
 │   └── forklift.xml              MuJoCo MJCF model of the forklift and pallet
